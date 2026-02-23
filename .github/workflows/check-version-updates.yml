@@ -48,6 +48,11 @@ jobs:
             } >> $GITHUB_OUTPUT
           fi
 
+      - name: Remove update script before PR
+        if: steps.check-updates.outputs.summary != ''
+        run: |
+          git checkout -- hack/check-version-updates.sh 2>/dev/null || rm -f hack/check-version-updates.sh
+
       - name: Create Pull Request
         if: steps.check-updates.outputs.summary != ''
         uses: peter-evans/create-pull-request@v7
