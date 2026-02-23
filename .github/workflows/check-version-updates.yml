@@ -27,7 +27,8 @@ jobs:
       - name: Fetch update script from master
         run: |
           git fetch origin master
-          git checkout origin/master -- hack/check-version-updates.sh
+          git show origin/master:hack/check-version-updates.sh > /tmp/check-version-updates.sh
+          chmod +x /tmp/check-version-updates.sh
 
       - name: Install yq
         uses: mikefarah/yq@master
@@ -35,7 +36,7 @@ jobs:
       - name: Check for version updates
         id: check-updates
         run: |
-          output=$(hack/check-version-updates.sh -f images/calico-go-build/versions.yaml)
+          output=$(/tmp/check-version-updates.sh -f images/calico-go-build/versions.yaml)
           echo "$output"
 
           # Extract the updates summary if present
@@ -47,11 +48,6 @@ jobs:
               echo "EOF"
             } >> $GITHUB_OUTPUT
           fi
-
-      - name: Remove update script before PR
-        if: steps.check-updates.outputs.summary != ''
-        run: |
-          git checkout -- hack/check-version-updates.sh 2>/dev/null || rm -f hack/check-version-updates.sh
 
       - name: Create Pull Request
         if: steps.check-updates.outputs.summary != ''
